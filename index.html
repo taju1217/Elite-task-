@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="format-detection" content="telephone=no">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>Elite Task - Telegram Mini App</title>
+    
+    <!-- Telegram Web App SDK -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+    <!-- Google Fonts - Outfit & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- CSS Stylesheet -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- App Container (Mobile Frame wrapper for desktop, native on mobile) -->
+    <div class="app-container">
+        
+        <!-- Header -->
+        <header class="app-header">
+            <div class="user-profile">
+                <div class="avatar-container">
+                    <img id="user-avatar" src="https://images.unsplash.com/photo-1633332755192-727a05c4013d?w=100&h=100&fit=crop&crop=faces" alt="Avatar">
+                    <div class="status-indicator online"></div>
+                </div>
+                <div class="user-info">
+                    <h3 id="user-name">Guest User</h3>
+                    <div class="user-badge vip">
+                        <i class="fa-solid fa-crown text-amber"></i> <span id="user-tier">Bronze Rank</span>
+                    </div>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button id="notification-btn" class="header-btn">
+                    <i class="fa-regular fa-bell"></i>
+                    <span class="badge-dot"></span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Social Bar Ad Slot Placeholder (Sticky below header) -->
+        <div class="ad-slot social-bar-ad" id="social-bar-ad">
+            <div class="ad-badge">Sponsored</div>
+            <div class="ad-content">
+                <i class="fa-solid fa-bullhorn ad-icon text-neon-green"></i>
+                <div class="ad-text-container">
+                    <span class="ad-title">Earn $10 instantly completing surveys!</span>
+                    <span class="ad-desc">Click here and register to get bonus.</span>
+                </div>
+                <button class="ad-action-btn" onclick="simulateAdClick('social-bar')">Join <i class="fa-solid fa-angle-right"></i></button>
+            </div>
+        </div>
+
+        <!-- Main Content (SPA Screens Wrapper) -->
+        <main class="app-main">
+
+            <!-- 1. HOME SCREEN -->
+            <section id="screen-home" class="app-screen active">
+                <!-- Balance Premium Card -->
+                <div class="balance-card">
+                    <div class="balance-glass"></div>
+                    <div class="balance-content">
+                        <div class="balance-label">Total Current Balance</div>
+                        <div class="balance-amount">
+                            <span class="currency-symbol">$</span><span id="balance-counter" class="counter">0.00</span>
+                        </div>
+                        <div class="balance-stats">
+                            <div class="stat-item">
+                                <span class="stat-lbl">Today's Earnings</span>
+                                <span class="stat-val text-neon-green" id="today-earnings">$0.00</span>
+                            </div>
+                            <div class="stat-divider"></div>
+                            <div class="stat-item">
+                                <span class="stat-lbl">Referral Profits</span>
+                                <span class="stat-val text-neon-blue" id="referral-earnings">$0.00</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Primary Action -->
+                <div class="action-banner">
+                    <button class="btn btn-primary btn-glow" onclick="switchTab('tasks')">
+                        <i class="fa-solid fa-circle-play"></i> Start Earning Now
+                    </button>
+                </div>
+
+                <!-- Quick Stats Grid -->
+                <h4 class="section-title">Your Statistics</h4>
+                <div class="stats-grid">
+                    <div class="stats-card">
+                        <div class="stats-icon text-neon-green bg-neon-green-dim">
+                            <i class="fa-solid fa-circle-check"></i>
+                        </div>
+                        <div class="stats-info">
+                            <span class="stats-lbl">Completed Tasks</span>
+                            <span class="stats-val" id="stats-completed">0</span>
+                        </div>
+                    </div>
+                    <div class="stats-card">
+                        <div class="stats-icon text-neon-purple bg-neon-purple-dim">
+                            <i class="fa-solid fa-clock-rotate-left"></i>
+                        </div>
+                        <div class="stats-info">
+                            <span class="stats-lbl">Pending Review</span>
+                            <span class="stats-val" id="stats-pending">0</span>
+                        </div>
+                    </div>
+                    <div class="stats-card">
+                        <div class="stats-icon text-neon-blue bg-neon-blue-dim">
+                            <i class="fa-solid fa-users"></i>
+                        </div>
+                        <div class="stats-info">
+                            <span class="stats-lbl">Invited Friends</span>
+                            <span class="stats-val" id="stats-referrals">0</span>
+                        </div>
+                    </div>
+                    <div class="stats-card">
+                        <div class="stats-icon text-amber bg-amber-dim">
+                            <i class="fa-solid fa-trophy"></i>
+                        </div>
+                        <div class="stats-info">
+                            <span class="stats-lbl">Daily Streak</span>
+                            <span class="stats-val" id="stats-streak">1 Day</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- How It Works Section -->
+                <h4 class="section-title">Quick Tasks Guide</h4>
+                <div class="guide-list">
+                    <div class="guide-item">
+                        <div class="guide-number">1</div>
+                        <div class="guide-detail">
+                            <h5>Choose Active Tasks</h5>
+                            <p>Pick from Telegram joins, human verification, or ad offers.</p>
+                        </div>
+                    </div>
+                    <div class="guide-item">
+                        <div class="guide-number">2</div>
+                        <div class="guide-detail">
+                            <h5>Submit Proof / Verify</h5>
+                            <p>Verification is validated in real-time by our system automated checks.</p>
+                        </div>
+                    </div>
+                    <div class="guide-item">
+                        <div class="guide-number">3</div>
+                        <div class="guide-detail">
+                            <h5>Withdraw Earnings</h5>
+                            <p>Instant cashouts once you hit the minimum limit ($5.00).</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- 2. TASKS SCREEN -->
+            <section id="screen-tasks" class="app-screen">
+                <div class="page-title-area">
+                    <h2>Available Tasks</h2>
+                    <p>Complete the tasks below to earn cash directly in your balance.</p>
+                </div>
+
+                <!-- Category Filters -->
+                <div class="category-filters">
+                    <button class="filter-chip active" onclick="filterTasks('all')">All</button>
+                    <button class="filter-chip" onclick="filterTasks('telegram')"><i class="fa-brands fa-telegram"></i> Telegram</button>
+                    <button class="filter-chip" onclick="filterTasks('cpa')"><i class="fa-solid fa-shield-halved"></i> CPA Offers</button>
+                    <button class="filter-chip" onclick="filterTasks('ads')"><i class="fa-solid fa-rectangle-ad"></i> Ads</button>
+                </div>
+
+                <!-- Skeleton Loader (Hidden by default, used during tab fetches) -->
+                <div class="tasks-skeleton" id="tasks-skeleton">
+                    <div class="skeleton-card"></div>
+                    <div class="skeleton-card"></div>
+                    <div class="skeleton-card"></div>
+                </div>
+
+                <!-- Tasks List -->
+                <div class="tasks-list" id="tasks-list-container">
+                    <!-- Task Items injected by JavaScript -->
+                </div>
+            </section>
+
+
+            <!-- 3. VERIFY (CPA LOCKER) SCREEN -->
+            <section id="screen-verify" class="app-screen">
+                <div class="verify-hero">
+                    <div class="verify-icon-glow">
+                        <i class="fa-solid fa-shield-halved text-neon-purple pulsing"></i>
+                    </div>
+                    <h2>Human Verification</h2>
+                    <p>Unlock premium high-reward tasks and claim your pending earnings by completing a human verification step.</p>
+                </div>
+
+                <div class="card verification-card">
+                    <div class="verification-step">
+                        <i class="fa-solid fa-check text-neon-green"></i>
+                        <span>Establishes your active user status</span>
+                    </div>
+                    <div class="verification-step">
+                        <i class="fa-solid fa-check text-neon-green"></i>
+                        <span>Blocks automated bot requests</span>
+                    </div>
+                    <div class="verification-step">
+                        <i class="fa-solid fa-check text-neon-green"></i>
+                        <span>Unlocks +$2.50 instant verification bonus</span>
+                    </div>
+                    
+                    <div class="verification-instructions">
+                        <h5>Instructions:</h5>
+                        <p>Click the button below to open our secure CPA verification gateway. Complete any simple mobile offer or survey (takes ~2 minutes) to trigger auto-unlock.</p>
+                    </div>
+
+                    <div class="verification-action">
+                        <button class="btn btn-purple btn-glow w-100" id="btn-verify-human" onclick="openCpaLocker()">
+                            <i class="fa-solid fa-user-check"></i> Verify Human Now
+                        </button>
+                        <span class="verification-subtext">CPA Gateway: https://your-cpa-link.com</span>
+                    </div>
+                </div>
+
+                <div class="verification-status-panel" id="verification-status-panel">
+                    <div class="spinner-small" id="verify-spinner"></div>
+                    <span id="verify-status-text">Awaiting human verification task completion...</span>
+                </div>
+            </section>
+
+
+            <!-- 4. WALLET & WITHDRAW SCREEN -->
+            <section id="screen-wallet" class="app-screen">
+                <div class="wallet-balance-box">
+                    <span class="w-label">Current Available Cash</span>
+                    <h1 class="w-amount">$<span id="wallet-balance" class="counter">0.00</span></h1>
+                    <div class="withdraw-limits">
+                        <span>Min Withdrawal: <strong>$5.00</strong></span>
+                        <span>Fee: <strong>0%</strong></span>
+                    </div>
+                </div>
+
+                <!-- Withdraw Action -->
+                <div class="wallet-actions">
+                    <button class="btn btn-green btn-glow w-100" onclick="openWithdrawForm()">
+                        <i class="fa-solid fa-wallet"></i> Request Withdrawal
+                    </button>
+                </div>
+
+                <!-- Transaction History -->
+                <div class="transaction-history-header">
+                    <h4>Recent Transactions</h4>
+                    <button class="text-btn" onclick="clearTransactionsData()">Reset</button>
+                </div>
+
+                <div class="transaction-list" id="transaction-list-container">
+                    <!-- Transactions dynamically loaded here -->
+                    <div class="empty-state">
+                        <i class="fa-solid fa-receipt text-secondary"></i>
+                        <p>No recent transactions. Complete tasks to earn!</p>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- 5. WITHDRAWAL SUBMISSION FORM (SLIDE-OVER DRAWER OR SCREEN) -->
+            <section id="screen-withdraw-form" class="app-screen">
+                <div class="back-nav" onclick="switchTab('wallet')">
+                    <i class="fa-solid fa-arrow-left"></i> Back to Wallet
+                </div>
+
+                <div class="page-title-area">
+                    <h2>Withdraw Funds</h2>
+                    <p>Select your payment method and enter details to withdraw cashout.</p>
+                </div>
+
+                <form id="withdrawal-form" onsubmit="handleWithdrawalSubmit(event)">
+                    <!-- Method Selector -->
+                    <div class="form-group">
+                        <label class="form-label">Select Withdrawal Method</label>
+                        <div class="method-grid">
+                            <div class="method-card active" onclick="selectWithdrawMethod('bkash', this)">
+                                <div class="method-logo-placeholder bkash-bg">bKash</div>
+                                <span class="method-name">bKash (BD)</span>
+                                <div class="checked-badge"><i class="fa-solid fa-circle-check"></i></div>
+                            </div>
+                            <div class="method-card" onclick="selectWithdrawMethod('nagad', this)">
+                                <div class="method-logo-placeholder nagad-bg">Nagad</div>
+                                <span class="method-name">Nagad (BD)</span>
+                                <div class="checked-badge"><i class="fa-solid fa-circle-check"></i></div>
+                            </div>
+                            <div class="method-card" onclick="selectWithdrawMethod('binance', this)">
+                                <div class="method-logo-placeholder binance-bg"><i class="fa-solid fa-coins"></i></div>
+                                <span class="method-name">Binance (USDT)</span>
+                                <div class="checked-badge"><i class="fa-solid fa-circle-check"></i></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Selected Method Header info -->
+                    <div id="method-fields-container">
+                        <div class="form-group">
+                            <label class="form-label" id="lbl-withdraw-account">bKash Account Number</label>
+                            <div class="input-wrapper">
+                                <i class="fa-solid fa-phone input-icon"></i>
+                                <input type="text" id="withdraw-account" placeholder="e.g. 017XXXXXXXX" required>
+                            </div>
+                            <small class="form-tip" id="lbl-withdraw-tip">Enter personal or agent 11-digit mobile number.</small>
+                        </div>
+                    </div>
+
+                    <!-- Amount Input -->
+                    <div class="form-group">
+                        <label class="form-label">Withdrawal Amount (USD)</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-dollar-sign input-icon"></i>
+                            <input type="number" id="withdraw-amount" min="5" step="0.1" placeholder="Minimum $5.00" required>
+                        </div>
+                        <div class="balance-helper">
+                            <span class="user-avail-balance">Available: $<strong id="withdraw-available-bal">0.00</strong></span>
+                            <button type="button" class="text-btn-green" onclick="setMaxWithdrawal()">Use Max</button>
+                        </div>
+                    </div>
+
+                    <!-- Notice Card -->
+                    <div class="alert-info-card">
+                        <i class="fa-solid fa-circle-info text-neon-blue"></i>
+                        <p>Payments are processed automatically. bKash/Nagad transactions convert USD to BDT at $1 = 120 BDT. Binance payments use USDT (TRC20).</p>
+                    </div>
+
+                    <!-- Submit -->
+                    <button type="submit" class="btn btn-primary btn-glow w-100" style="margin-top: 1.5rem;">
+                        <i class="fa-solid fa-paper-plane"></i> Submit Cashout Request
+                    </button>
+                </form>
+            </section>
+
+
+            <!-- 6. REFERRALS SCREEN -->
+            <section id="screen-referrals" class="app-screen">
+                <div class="referrals-banner">
+                    <div class="ref-banner-icons">
+                        <i class="fa-solid fa-people-group"></i>
+                    </div>
+                    <h2>Refer & Earn</h2>
+                    <p>Earn <span class="text-neon-green">10% commission</span> on all tasks completed by your referred friends + static <span class="text-neon-blue">$0.25 bonus</span> per registration!</p>
+                </div>
+
+                <!-- Referral Link Box -->
+                <div class="card ref-link-card">
+                    <span class="ref-lbl">Your Unique Referral Link</span>
+                    <div class="ref-input-group">
+                        <input type="text" id="referral-link" value="https://t.me/EliteTaskBot/app?startapp=ref12345" readonly>
+                        <button class="btn btn-copy" onclick="copyReferralLink()">
+                            <i class="fa-solid fa-copy"></i> Copy
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Referral Stats Grid -->
+                <div class="ref-stats-grid">
+                    <div class="ref-stat-box">
+                        <span class="ref-stat-num" id="ref-count">0</span>
+                        <span class="ref-stat-lbl">Total Invited</span>
+                    </div>
+                    <div class="ref-stat-box">
+                        <span class="ref-stat-num text-neon-green" id="ref-earnings-display">$0.00</span>
+                        <span class="ref-stat-lbl">Earned Cash</span>
+                    </div>
+                </div>
+
+                <!-- Referral List -->
+                <h4 class="section-title">My Referrals</h4>
+                <div class="friend-list" id="referrals-list-container">
+                    <!-- Friends list injected here -->
+                    <div class="empty-state">
+                        <i class="fa-solid fa-users-slash text-secondary"></i>
+                        <p>No referrals yet. Share your link to start earning commissions!</p>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Bottom Navigation Bar -->
+        <nav class="app-nav">
+            <button class="nav-item active" onclick="switchTab('home')">
+                <i class="fa-solid fa-house"></i>
+                <span>Home</span>
+            </button>
+            <button class="nav-item" onclick="switchTab('tasks')">
+                <i class="fa-solid fa-list-check"></i>
+                <span>Tasks</span>
+            </button>
+            <button class="nav-item" onclick="switchTab('verify')">
+                <i class="fa-solid fa-shield-halved"></i>
+                <span>Verify</span>
+            </button>
+            <button class="nav-item" onclick="switchTab('wallet')">
+                <i class="fa-solid fa-wallet"></i>
+                <span>Wallet</span>
+            </button>
+            <button class="nav-item" onclick="switchTab('referrals')">
+                <i class="fa-solid fa-user-group"></i>
+                <span>Referral</span>
+            </button>
+        </nav>
+        
+        <!-- Toast Notification Panel -->
+        <div class="toast-container" id="toast-container"></div>
+
+        <!-- CPA Locker / Human Verification Modal Simulator -->
+        <div class="modal-overlay" id="cpa-modal-overlay">
+            <div class="modal-card">
+                <div class="modal-header">
+                    <h3><i class="fa-solid fa-lock text-neon-purple"></i> Verification Locker</h3>
+                    <button class="modal-close" onclick="closeCpaLockerSim()"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="modal-body">
+                    <div class="modal-alert-box">
+                        <i class="fa-solid fa-triangle-exclamation text-amber pulsing"></i>
+                        <p>Complete <strong>ONE</strong> task below to automatically release your payout and unlock VIP dashboard tasks!</p>
+                    </div>
+                    
+                    <div class="cpa-offers-list">
+                        <!-- CPA Task 1 -->
+                        <div class="cpa-offer-item" onclick="simulateOfferCompletion(1, 'Install & Run TikTok App (New Users)', 1.50)">
+                            <div class="cpa-offer-info">
+                                <span class="cpa-offer-title">Install & Run TikTok App (New Users)</span>
+                                <span class="cpa-offer-reward">Reward: +$1.50</span>
+                            </div>
+                            <button class="cpa-offer-go">Free <i class="fa-solid fa-download"></i></button>
+                        </div>
+                        
+                        <!-- CPA Task 2 -->
+                        <div class="cpa-offer-item" onclick="simulateOfferCompletion(2, 'Enter Mobile Number to Win $100 Gift Card', 2.00)">
+                            <div class="cpa-offer-info">
+                                <span class="cpa-offer-title">Enter Mobile Number to Win $100 Gift Card</span>
+                                <span class="cpa-offer-reward">Reward: +$2.00</span>
+                            </div>
+                            <button class="cpa-offer-go">Start <i class="fa-solid fa-chevron-right"></i></button>
+                        </div>
+                        
+                        <!-- CPA Task 3 -->
+                        <div class="cpa-offer-item" onclick="simulateOfferCompletion(3, 'Verify via survey: Best Streaming Service 2026', 1.25)">
+                            <div class="cpa-offer-info">
+                                <span class="cpa-offer-title">Verify via survey: Best Streaming Service 2026</span>
+                                <span class="cpa-offer-reward">Reward: +$1.25</span>
+                            </div>
+                            <button class="cpa-offer-go">Verify <i class="fa-solid fa-list-check"></i></button>
+                        </div>
+                    </div>
+                    <div class="cpa-modal-footer">
+                        <span>Locker Provider: <strong>CPA Lead / AdGate Sim</strong></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Task Completion Proof Modal (Interacting with standard tasks) -->
+        <div class="modal-overlay" id="task-modal-overlay">
+            <div class="modal-card">
+                <div class="modal-header">
+                    <h3 id="task-modal-title">Task Verification</h3>
+                    <button class="modal-close" onclick="closeTaskModal()"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="modal-body" id="task-modal-body">
+                    <!-- Injected dynamically by app.js -->
+                </div>
+            </div>
+        </div>
+        
+    </div>
+
+    <!-- JavaScript Source Code -->
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
